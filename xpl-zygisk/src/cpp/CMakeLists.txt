@@ -5,38 +5,19 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Build type
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# C++ flags
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -O2 -Wall -Wextra -Wno-unused-parameter")
 
-# Include directories
+# Disable FetchContent for problematic deps, use system packages instead
+# We'll use minimal deps: only zygisk headers (header-only) and civetweb (single file)
+
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
-# Find/Download dependencies
+# Zygisk headers (fetch from GitHub)
 include(FetchContent)
-
-# nlohmann/json
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json
-    GIT_TAG v3.11.2
-)
-FetchContent_MakeAvailable(nlohmann_json)
-
-# civetweb
-FetchContent_Declare(
-    civetweb
-    GIT_REPOSITORY https://github.com/civetweb/civetweb
-    GIT_TAG v1.16
-    GIT_SHALLOW 1
-)
-FetchContent_MakeAvailable(civetweb)
-
-# Zygisk headers
 FetchContent_Declare(
     zygisk
     GIT_REPOSITORY https://github.com/Dr-TSNG/Zygisk
@@ -45,14 +26,38 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(zygisk)
 
-# Main module
-add_library(xpl-spoof SHARED
+# civetweb - use single header approach, disable SSL for simpler build
+set(CIVETWEB_ENABLE_SSL OFF)
+set(CIVETWEB_ENABLE_WEBSOCKETS OFF)
+set(CIVETWEB_ENABLE_IPV6 ON)
+set(CIVETWEB_BUILD_TESTING OFF)
+FetchContent_Declare(
+    civetweb
+    GIT_REPOSITORY https://github.com/civetweb/civetweb
+    GIT_TAG v1.16
+    GIT_SHALLOW 1
+)
+FetchContent_MakeAvailable(civetweb)
+
+# nlohmann/json
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json
+    GIT_TAG v3.11.2
+    GIT_SHALLOW 1
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+# Sources
+set(SOURCES
     src/cpp/xpl_module.cpp
     src/cpp/spoof.cpp
     src/cpp/hooks.cpp
     src/cpp/web_server.cpp
     src/cpp/utils.cpp
 )
+
+add_library(xpl-spoof SHARED ${SOURCES})
 
 target_include_directories(xpl-spoof PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -66,12 +71,9 @@ target_link_libraries(xpl-spoof
     zygisk::zygisk
     log
     android
-    ssl
-    crypto
     dl
 )
 
-# Zygisk module properties
 set_target_properties(xpl-spoof PROPERTIES
     ANDROID_EXTRACT_NATIVE_LIBS_ONLY true
     PREFIX ""
