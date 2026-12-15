@@ -27,23 +27,19 @@ jobs:
         include:
           - abi: arm64-v8a
             api: 26
-            ndk_abi: arm64-v8a
           - abi: armv7-a
             api: 21
-            ndk_abi: armeabi-v7a
           - abi: x86
             api: 21
-            ndk_abi: x86
           - abi: x86_64
             api: 21
-            ndk_abi: x86_64
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup NDK
-        uses: android-actions/setup-ndk@v2
+        uses: nttld/setup-ndk@v1
         with:
           ndk-version: r27c
 
@@ -92,12 +88,10 @@ jobs:
       - name: Create module structure
         run: |
           mkdir -p module/lib/arm64-v8a module/lib/armeabi-v7a module/lib/x86 module/lib/x86_64
-          # Copy built libraries
           cp artifacts/xpl-spoof-arm64-v8a/xpl-spoof.so module/lib/arm64-v8a/ 2>/dev/null || echo "arm64 not found"
           cp artifacts/xpl-spoof-armeabi-v7a/xpl-spoof.so module/lib/armeabi-v7a/ 2>/dev/null || echo "armv7 not found"
           cp artifacts/xpl-spoof-x86/xpl-spoof.so module/lib/x86/ 2>/dev/null || echo "x86 not found"
           cp artifacts/xpl-spoof-x86_64/xpl-spoof.so module/lib/x86_64/ 2>/dev/null || echo "x86_64 not found"
-          # Copy module.prop
           cp module.prop module/
 
       - name: Create install ZIP
