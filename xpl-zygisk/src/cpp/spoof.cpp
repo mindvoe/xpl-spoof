@@ -7,6 +7,7 @@
 #include <fstream>
 #include <android/log.h>
 #include <sys/stat.h>
+#include <dirent.h>
 
 #define LOG_TAG "XPL-Spoof"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)

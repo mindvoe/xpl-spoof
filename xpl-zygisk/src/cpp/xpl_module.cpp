@@ -6,7 +6,6 @@
 
 #include "spoof.hpp"
 #include "hooks.hpp"
-#include "web_server.hpp"
 
 using zygisk::Api;
 using zygisk::AppSpecializeArgs;
@@ -14,7 +13,6 @@ using zygisk::ServerSpecializeArgs;
 
 static std::mutex g_mutex;
 static SpoofManager* g_spoof_manager = nullptr;
-static WebServer* g_web_server = nullptr;
 static bool g_initialized = false;
 
 extern "C" {
@@ -28,19 +26,11 @@ void zygisk_on_load(Api* api, JNIEnv* env) {
     g_spoof_manager = new SpoofManager(env);
     g_spoof_manager->load_profiles();
     
-    g_web_server = new WebServer(g_spoof_manager);
-    g_web_server->start(8080);
-    
     g_initialized = true;
 }
 
 void zygisk_on_unload(Api* api) {
     std::lock_guard<std::mutex> lock(g_mutex);
-    if (g_web_server) {
-        g_web_server->stop();
-        delete g_web_server;
-        g_web_server = nullptr;
-    }
     if (g_spoof_manager) {
         delete g_spoof_manager;
         g_spoof_manager = nullptr;
