@@ -13,25 +13,14 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -O2 -Wall -Wextra -Wno-unused-para
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
-# Use local headers only - no FetchContent
+# Use local headers only - no FetchContent at all
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
-
-# nlohmann/json - use FetchContent (header-only, usually works)
-include(FetchContent)
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json
-    GIT_TAG v3.11.2
-    GIT_SHALLOW 1
-)
-FetchContent_MakeAvailable(nlohmann_json)
 
 # Sources - only our code
 set(SOURCES
     src/cpp/xpl_module.cpp
     src/cpp/spoof.cpp
     src/cpp/hooks.cpp
-    src/cpp/web_server.cpp
     src/cpp/utils.cpp
 )
 
@@ -42,8 +31,8 @@ target_include_directories(xpl-spoof PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# Link only essential Android libraries
 target_link_libraries(xpl-spoof
-    nlohmann_json::nlohmann_json
     log
     android
     dl

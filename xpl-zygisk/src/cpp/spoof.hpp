@@ -6,7 +6,6 @@
 #include <unordered_map>
 #include <mutex>
 #include <chrono>
-#include <nlohmann/json.hpp>
 
 class SpoofManager {
 public:
