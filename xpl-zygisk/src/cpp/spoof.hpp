@@ -5,10 +5,8 @@
 #include <vector>
 #include <unordered_map>
 #include <mutex>
-#include <filesystem>
+#include <chrono>
 #include <nlohmann/json.hpp>
-
-using json = nlohmann::json;
 
 class SpoofManager {
 public:
@@ -26,7 +24,6 @@ public:
     std::vector<std::string> list_profiles() const;
     std::unordered_map<std::string, std::string> get_spoof_values(const std::string& package_name) const;
     
-    // Get profiles directory
     const std::string& get_profiles_dir() const { return profiles_dir_; }
     
 private:
@@ -43,10 +40,8 @@ private:
     std::string get_random_serial();
     std::string get_random_mac();
     std::string get_random_uuid();
-    std::string get_device_profile_values(const std::string& device_id);
+    std::string get_profiles_dir_from_env(JNIEnv* env);
     
     void save_profile(const std::string& name, const std::unordered_map<std::string, std::string>& settings);
     bool load_profile(const std::string& name, std::unordered_map<std::string, std::string>& settings);
-    
-    std::string get_profiles_dir_from_env(JNIEnv* env);
 };

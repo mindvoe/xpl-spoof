@@ -6,6 +6,7 @@
 #include <sstream>
 #include <fstream>
 #include <android/log.h>
+#include <sys/stat.h>
 
 #define LOG_TAG "XPL-Spoof"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -15,7 +16,7 @@ using json = nlohmann::json;
 
 SpoofManager::SpoofManager(JNIEnv* env) : env_(env) {
     profiles_dir_ = get_profiles_dir_from_env(env);
-    std::filesystem::create_directories(profiles_dir_);
+    mkdir(profiles_dir_.c_str(), 0755);
     LOGI("Profiles directory: %s", profiles_dir_.c_str());
 }
 
@@ -45,19 +46,22 @@ void SpoofManager::load_profiles() {
     std::lock_guard<std::mutex> lock(mutex_);
     profiles_.clear();
     
-    try {
-        for (const auto& entry : std::filesystem::directory_iterator(profiles_dir_)) {
-            if (entry.path().extension() == ".json") {
-                std::unordered_map<std::string, std::string> settings;
-                if (load_profile(entry.path().stem().string(), settings)) {
-                    profiles_[entry.path().stem().string()] = std::move(settings);
-                    LOGI("Loaded profile: %s", entry.path().stem().string().c_str());
-                }
+    struct dirent* entry;
+    DIR* dir = opendir(profiles_dir_.c_str());
+    if (!dir) return;
+    
+    while ((entry = readdir(dir)) != nullptr) {
+        std::string name = entry->d_name;
+        if (name.size() > 5 && name.substr(name.size() - 5) == ".json") {
+            std::string base_name = name.substr(0, name.size() - 5);
+            std::unordered_map<std::string, std::string> settings;
+            if (load_profile(base_name, settings)) {
+                profiles_[base_name] = std::move(settings);
+                LOGI("Loaded profile: %s", base_name.c_str());
             }
         }
-    } catch (const std::exception& e) {
-        LOGE("Error loading profiles: %s", e.what());
     }
+    closedir(dir);
 }
 
 bool SpoofManager::should_spoof(const std::string& package_name) const {
@@ -89,7 +93,6 @@ std::string SpoofManager::generate_profile(const std::string& device_id) {
     
     std::unordered_map<std::string, std::string> settings;
     
-    // Core identifiers
     settings["unique.android.id"] = get_random_android_id();
     settings["unique.drm.id"] = get_random_drm_id();
     settings["unique.google.advertising.id"] = get_random_advertising_id();
@@ -107,7 +110,6 @@ std::string SpoofManager::generate_profile(const std::string& device_id) {
     settings["network.dns"] = "1.1.1.1";
     settings["network.host.address"] = "192.168." + std::to_string(rand() % 256) + "." + std::to_string(rand() % 256);
     
-    // Device profile (Pixel 8 default)
     settings["device.manufacturer"] = "Google";
     settings["device.brand"] = "google";
     settings["device.model"] = "Pixel 8";
@@ -121,7 +123,6 @@ std::string SpoofManager::generate_profile(const std::string& device_id) {
     settings["android.build.flavor"] = "shiba-user";
     settings["android.build.codename"] = "shiba";
     
-    // Hardware
     settings["soc.board.manufacturer"] = "Google";
     settings["soc.board.model"] = "Tensor G3";
     settings["soc.cpu.architecture"] = "aarch64";
@@ -140,12 +141,10 @@ std::string SpoofManager::generate_profile(const std::string& device_id) {
     settings["hardware.camera.count"] = "4";
     settings["battery.capacity.mah"] = "5000";
     
-    // Locale
     settings["zone.timezone.id"] = "Atlantic/Reykjavik";
     settings["zone.country.code"] = "ISL";
     settings["zone.language.tag"] = "is-IS";
     
-    // Save
     std::string name = "profile_" + std::to_string(
         std::chrono::duration_cast<std::chrono::seconds>(
             std::chrono::system_clock::now().time_since_epoch()
@@ -160,9 +159,8 @@ std::string SpoofManager::generate_profile(const std::string& device_id) {
 
 bool SpoofManager::delete_profile(const std::string& profile_name) {
     std::lock_guard<std::mutex> lock(mutex_);
-    std::filesystem::path p = profiles_dir_ + "/" + profile_name + ".json";
-    if (std::filesystem::exists(p)) {
-        std::filesystem::remove(p);
+    std::string path = profiles_dir_ + "/" + profile_name + ".json";
+    if (std::remove(path.c_str()) == 0) {
         profiles_.erase(profile_name);
         LOGI("Deleted profile: %s", profile_name.c_str());
         return true;
@@ -261,8 +259,6 @@ std::unordered_map<std::string, std::string> SpoofManager::get_spoof_values(cons
     }
     return {};
 }
-
-// Private methods
 
 void SpoofManager::save_profile(const std::string& name, const std::unordered_map<std::string, std::string>& settings) {
     json j;
