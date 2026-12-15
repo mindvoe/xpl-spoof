@@ -12,16 +12,14 @@ endif()
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -O2 -Wall -Wextra -Wno-unused-parameter")
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
-# Use local headers only - no FetchContent at all
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# Sources - only our code
+# Sources - relative to this CMakeLists.txt
 set(SOURCES
-    src/cpp/xpl_module.cpp
-    src/cpp/spoof.cpp
-    src/cpp/hooks.cpp
-    src/cpp/utils.cpp
+    xpl_module.cpp
+    spoof.cpp
+    hooks.cpp
+    utils.cpp
 )
 
 add_library(xpl-spoof SHARED ${SOURCES})
@@ -31,7 +29,6 @@ target_include_directories(xpl-spoof PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-# Link only essential Android libraries
 target_link_libraries(xpl-spoof
     log
     android
