@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xpl-profile-manager"
+version = "2.0.0"
+description = "XPrivacyLua Profile Manager for Termux (with root access via su)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "XPL Manager Team"}
+]
+dependencies = [
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+xpl = "xpl_manager.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/example/xpl-profile-manager"
+
+[tool.setuptools.packages.find]
+include = ["xpl_manager*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+lint.select = ["E", "F", "I", "W", "UP", "B", "C4", "PTH", "T20", "RUF"]
+lint.ignore = ["T201", "T203"]  # Allow print and rich console.print
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

@@ -1,0 +1,29 @@
+package eu.faircode.xlua.api.xlua.call;
+
+import android.content.Context;
+import android.os.Bundle;
+
+import eu.faircode.xlua.ModuleIdentity;
+import eu.faircode.xlua.api.XProxyContent;
+import eu.faircode.xlua.api.xstandard.CallCommandHandler;
+import eu.faircode.xlua.api.xstandard.command.CallPacket_old;
+import eu.faircode.xlua.utilities.BundleUtil;
+
+public class GetVersionCommand extends CallCommandHandler {
+    public static GetVersionCommand create() { return new GetVersionCommand(); };
+    public GetVersionCommand() {
+        name = "getVersion";
+        requiresPermissionCheck = false;
+    }
+
+    @Override
+    public Bundle handle(CallPacket_old commandData) throws Throwable {
+        return BundleUtil.createSingleInt("version", ModuleIdentity.apkVersionCode());
+    }
+
+    public static Bundle invoke(Context context) {
+        return XProxyContent.luaCall(
+                context,
+                "getVersion");
+    }
+}

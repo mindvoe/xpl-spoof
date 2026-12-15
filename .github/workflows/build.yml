@@ -1,0 +1,151 @@
+name: Build XPL Zygisk Module
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g., v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armv7-a, x86, x86_64]
+        include:
+          - abi: arm64-v8a
+            api: 26
+            ndk_abi: arm64-v8a
+          - abi: armv7-a
+            api: 21
+            ndk_abi: armeabi-v7a
+          - abi: x86
+            api: 21
+            ndk_abi: x86
+          - abi: x86_64
+            api: 21
+            ndk_abi: x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup NDK
+        uses: android-actions/setup-ndk@v2
+        with:
+          ndk-version: r27c
+
+      - name: Configure CMake
+        run: |
+          cmake -B build/${{ matrix.abi }} \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=${{ matrix.abi }} \
+            -DANDROID_PLATFORM=android-${{ matrix.api }} \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_STANDARD=20 \
+            src/cpp
+
+      - name: Build
+        run: |
+          cmake --build build/${{ matrix.abi }} --config Release -- -j$(nproc)
+
+      - name: Verify binary
+        run: |
+          file build/${{ matrix.abi }}/xpl-spoof.so
+          ls -la build/${{ matrix.abi }}/xpl-spoof.so
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xpl-spoof-${{ matrix.abi }}
+          path: build/${{ matrix.abi }}/xpl-spoof.so
+          retention-days: 30
+
+  package:
+    name: Package Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: xpl-spoof-*
+          merge-multiple: false
+
+      - name: Create module structure
+        run: |
+          mkdir -p module/lib/arm64-v8a module/lib/armeabi-v7a module/lib/x86 module/lib/x86_64
+          # Copy built libraries
+          cp artifacts/xpl-spoof-arm64-v8a/xpl-spoof.so module/lib/arm64-v8a/ 2>/dev/null || echo "arm64 not found"
+          cp artifacts/xpl-spoof-armeabi-v7a/xpl-spoof.so module/lib/armeabi-v7a/ 2>/dev/null || echo "armv7 not found"
+          cp artifacts/xpl-spoof-x86/xpl-spoof.so module/lib/x86/ 2>/dev/null || echo "x86 not found"
+          cp artifacts/xpl-spoof-x86_64/xpl-spoof.so module/lib/x86_64/ 2>/dev/null || echo "x86_64 not found"
+          # Copy module.prop
+          cp module.prop module/
+
+      - name: Create install ZIP
+        run: |
+          cd module
+          zip -r ../XPL-Spoof-${{ github.ref_name }}.zip module.prop lib/
+          cd ..
+          ls -la XPL-Spoof-${{ github.ref_name }}.zip
+
+      - name: Verify ZIP
+        run: |
+          unzip -l XPL-Spoof-${{ github.ref_name }}.zip
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: XPL Spoof Module ${{ github.ref_name }}
+          body: |
+            ## XPL Spoof Module ${{ github.ref_name }}
+            
+            Zygisk module for spoofing device identifiers with web UI management.
+            
+            ### Supported Architectures
+            - arm64-v8a (Android 8.0+)
+            - armeabi-v7a (Android 5.0+)
+            - x86 (Android 5.0+)
+            - x86_64 (Android 5.0+)
+            
+            ### Installation
+            1. Download `XPL-Spoof-${{ github.ref_name }}.zip`
+            2. Install via Magisk app > Modules > Install from file
+            3. Or KernelSU app > Modules > Install
+            4. Reboot
+            
+            ### Features
+            - Web UI at `http://localhost:8080`
+            - Spoofs: ANDROID_ID, IMEI, DRM, Advertising ID, MAC, Serial, Build props
+            - Profile management (generate, apply, delete, export/import)
+            - Full regeneration workflow
+            
+            ### API
+            - `GET /api/profiles` - List profiles
+            - `POST /api/profiles` - Generate profile
+            - `POST /api/apply` - Apply profile
+            - `POST /api/regen` - Full regeneration
+            - `GET /api/export` - Export all
+            - `GET /api/status` - Current status
+          files: |
+            XPL-Spoof-${{ github.ref_name }}.zip
+          draft: false
+          prerelease: false

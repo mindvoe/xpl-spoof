@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">@color/dashboard_primary</color>
+    <color name="colorPrimaryDark">@color/dashboard_primary_dark</color>
+    <color name="colorAccent">@color/dashboard_primary_bright</color>
+    <color name="colorUnsavedSetting">@color/dashboard_error</color>
+    <color name="colorActiveHook">@color/dashboard_success</color>
+
+    <!-- 1.5.8 interface palette. These colors keep the original red XPL-EX
+         identity while exposing the Material surface roles used by the new UI. -->
+    <color name="app_legacy_primary_red_light">@color/dashboard_primary</color>
+    <color name="app_legacy_primary_red_dark">@color/dashboard_primary_dark</color>
+    <color name="app_legacy_primary_red_container_light">#EDE7FF</color>
+    <color name="app_legacy_primary_red_container_dark">#302451</color>
+    <color name="app_legacy_light_surface_container">@color/dashboard_light_card</color>
+    <color name="app_legacy_light_surface_container_high">#F1F0F8</color>
+    <color name="app_legacy_light_surface_container_low">#FAFAFA</color>
+    <color name="app_legacy_light_outline_variant">#D0D0D0</color>
+    <color name="app_legacy_dark_surface_container">@color/dashboard_card</color>
+    <color name="app_legacy_dark_surface_container_high">@color/dashboard_pressed</color>
+    <color name="app_legacy_dark_surface_container_low">@color/dashboard_surface</color>
+    <color name="app_legacy_dark_outline_variant">@color/dashboard_border</color>
+    <color name="app_legacy_ripple_light">#FFCDD2</color>
+    <color name="app_legacy_ripple_dark">#FF8A80</color>
+
+
+    <!-- Light theme -->
+    <color name="lightColorDrawerScrim">#99000000</color>
+    <color name="lightColorDrawerBackground">#EEE</color>
+    <color name="lightColorSystem">#20B10000</color>
+    <color name="lightColorSystemAlternative">#1A4A7F7F</color>
+
+    <color name="lightColorTextOne">#99000000</color>
+    <color name="lightColorTextDivider">#99000000</color>
+    <color name="lightColorSettingSaved">#EEE</color>
+    <color name="lightColorDividerBack">#D8CBCB</color>
+
+    <!-- Light Theme Button Colors -->
+    <color name="lightColorPrimaryButton">#AA3939</color> <!-- Matches colorPrimary -->
+    <color name="lightColorPrimaryButtonText">#FFFFFF</color> <!-- White text -->
+
+    <color name="lightDisabledHook">#757575</color>
+    <color name="darkDisabledHook">#9E9E9E</color>
+
+    <!-- Dark theme -->
+    <color name="darkColorDrawerScrim">#997F7F7F</color>
+    <color name="darkColorDrawerBackground">#222</color>
+    <color name="darkColorSystem">#40B10000</color>
+    <color name="darkColorSystemAlternative">#2A5FA8D3</color>
+
+    <color name="darkColorTextOne">#EEE</color>
+    <color name="darkColorTextDivider">#CCC6C6</color>
+    <color name="darkColorSettingSaved">#00447b</color>
+    <color name="darkColorDividerBack">#277F7F7F</color>
+
+    <!-- Dark Theme Button Colors -->
+    <color name="darkColorPrimaryButton">#D94C4C</color> <!-- Matches colorPrimaryDark -->
+    <color name="darkColorPrimaryButtonText">#FFFFFF</color> <!-- White text -->
+
+
+    <!-- Primokorn -->
+    <color name="_primaryColor">#1c8adb</color>
+    <color name="_primaryLightColor">#67baff</color>
+    <color name="_primaryDarkColor">#005da9</color>
+    <color name="_secondaryColor">#135f96</color>
+    <color name="_secondaryLightColor">#538cc7</color>
+    <color name="_secondaryDarkColor">#003668</color>
+    <color name="_primaryTextColor">#000000</color>
+    <color name="_secondaryTextColor">#ffffff</color>
+</resources>

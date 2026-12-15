@@ -1,0 +1,10 @@
+id=xpl-spoof
+name=XPL Spoof Module
+version=1.0.0
+versionCode=1
+author=XPL Team
+description=Zygisk module for spoofing device identifiers with web UI management
+minApi=26
+maxApi=34
+enableZygisk=true
+excludeFromBoot=true
